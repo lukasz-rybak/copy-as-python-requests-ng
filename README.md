@@ -1,19 +1,28 @@
-# Burp Exploit Generator
+# Copy As Python-Requests NG
 
-Rozszerzenie do Burp Suite (Jython) zamieniające request zaznaczony w Burpie na gotowy,
-uruchamialny skrypt exploita w Pythonie 3. Jedno zadanie: skrócić drogę od "widzę podatność
-w Repeaterze" do "mam działający skrypt", bez przepisywania requestu ręcznie.
+Rozbudowana wersja rozszerzenia **Copy As Python-Requests** do Burp Suite. Oryginał (Silent
+Signal / fork PortSwiggera) przepisuje zaznaczony request na wywołanie biblioteki `requests`
+w Pythonie. Ta wersja robi to samo i dokłada:
 
-Rozszerzenie **nie skanuje i nie eksploatuje samo**. Przepisuje Twój request i wkłada
-uniwersalny silnik ataku (wyszukiwanie binarne, pomiar czasu, pętlę). Logikę specyficzną dla
-celu - wyrocznię, zapytanie, kontekst wstrzyknięcia - uzupełniasz Ty, w jasno oznaczonych
-liniach `ZMIEN`. Nic o żadnej konkretnej aplikacji nie jest zaszyte w kodzie.
+- przepisanie **wielu** requestów naraz do jednego pliku, ze wspólnymi wartościami w słowniku,
+- oznaczony znakiem `§` **payload** jako parametr funkcji, kodowany zależnie od miejsca,
+- **szkielet pod typ podatności** (pętla ekstrakcji SQLi, pomiar czasu, miejsce na payload SSTI/LFI).
+
+Rozszerzenie **samo nie eksploatuje i nie skanuje**. Oddaje gotowy do uruchomienia szkielet
+skryptu. Logikę specyficzną dla celu - zapytanie, wyrocznię, kontekst wstrzyknięcia - dopisujesz
+Ty, w jasno oznaczonych liniach `ZMIEN`. Nic o żadnej konkretnej aplikacji nie jest w kodzie.
+
+Oparte na pomyśle i przeznaczeniu:
+- Silent Signal, `burp-requests` (Apache-2.0): https://github.com/silentsignal/burp-requests
+- fork PortSwiggera, `copy-as-python-requests` (MIT): https://github.com/PortSwigger/copy-as-python-requests
+
+Kod tego repozytorium to niezależna implementacja w Jythonie, nie fork powyższych.
 
 ## Dwa narzędzia
 
 | Plik | Nazwa w Burpie | Do czego |
 |---|---|---|
-| `exploit_generator.py` | Generate exploit | Gotowy szkielet skryptu wg typu podatności (z silnikiem ataku) |
+| `copy_as_python_ng.py` | Copy As Python-Requests NG | Szkielet skryptu wg typu podatności (z pętlą ekstrakcji / pomiarem czasu) |
 | `copy_as_script.py` | Copy as script | Surowe przepisanie jednego lub wielu requestów na funkcje Pythona |
 
 ## Instalacja
@@ -25,7 +34,7 @@ liniach `ZMIEN`. Nic o żadnej konkretnej aplikacji nie jest zaszyte w kodzie.
 
 Zrób to raz na maszynie, z której pracujesz. Rozszerzenie zostaje w konfiguracji Burpa.
 
-## Jak oznaczyć miejsce wstrzyknięcia
+## Jak oznaczyć miejsce payloadu
 
 W edytorze Repeatera otocz znakami `§` wartość, która normalnie działa:
 
@@ -42,11 +51,11 @@ a sam payload to jedna linia, którą piszesz z analizy kodu - nigdy lista waria
 
 ---
 
-## exploit_generator - szkielet wg typu podatności
+## copy_as_python_ng - szkielet wg typu podatności
 
-Zaznacz miejsce `§...§`, prawy przycisk -> **Extensions -> Generate exploit ->** wybierz typ,
+Zaznacz miejsce `§...§`, prawy przycisk -> **Extensions -> Copy as Python (NG) ->** wybierz typ,
 a przy SQLi/SSTI jeszcze silnik. Do schowka trafia kompletny skrypt. Alternatywnie zakładka
-**Exploit generator**: wklej surowy request, wybierz typ/silnik, kliknij **Generuj**.
+**Copy As Python-Requests NG**: wklej surowy request, wybierz typ/silnik, kliknij **Generuj**.
 
 ### Pokrywane typy
 
@@ -98,9 +107,9 @@ Potwierdzasz go pierwszymi dwoma testami na celu (`1=1` vs `1=2`).
 
 ### Co jest gotowe, a co uzupełniasz
 
-Silnik ataku (ekstrakcja binarna, pomiar czasu, pętla po znakach) jest napisany i identyczny
-dla każdej aplikacji z danym silnikiem bazy - to czysty algorytm. Uzupełniasz tylko linie
-oznaczone `ZMIEN`:
+Pętla ekstrakcji (wyszukiwanie binarne, pomiar czasu, iteracja po znakach) jest napisana
+i identyczna dla każdej aplikacji z danym silnikiem bazy - to czysty algorytm. Uzupełniasz
+tylko linie oznaczone `ZMIEN`:
 
 - zapytanie / odczytywaną wartość,
 - kontekst wstrzyknięcia (czy domknąć `'`, jaki komentarz),
@@ -110,12 +119,12 @@ Każdy skrypt SQLi kończy się asercją `assert oracle("1=1") and not oracle("1
 pierwsze dwa testy na celu, potwierdzające, że kontekst i wyrocznia są dobre. Skrypt bierze cel
 z `sys.argv[1]`, a bez argumentu - adres z requestu.
 
-Dlatego działa też na podatność, której nigdy nie testowano: przepisuje Twój request i wkłada
+Dlatego działa też na cel, którego nigdy nie testowano: przepisuje Twój request i wkłada
 ten sam algorytm. Nowy cel = te same linie `ZMIEN` do wypełnienia.
 
 ### Szkielet z wielu zadań
 
-Zaznacz kilka requestów w HTTP history, prawy przycisk -> Generate exploit ->
+Zaznacz kilka requestów w HTTP history, prawy przycisk -> Copy as Python (NG) ->
 **Szkielet z zaznaczonych (wiele zadań)**. Powstaje jeden plik:
 
 - funkcja na każdy request, z wpiętym payloadem tam, gdzie zaznaczyłeś `§`,
@@ -147,7 +156,8 @@ Logikę ataku dopisujesz sam.
 
 ## Granice
 
-- Rozszerzenie generuje silnik tylko dla klas, które mają generator. Klasa bez generatora
-  (np. egzotyczny NoSQL/LDAP) dostaje generyczny szkielet "wiele zadań", nie dedykowany silnik.
+- Samo nie eksploatuje - oddaje szkielet, atak prowadzisz Ty.
+- Generuje szkielet silnika tylko dla klas, które mają generator. Klasa bez generatora
+  (np. egzotyczny NoSQL/LDAP) dostaje generyczny szkielet "wiele zadań", nie dedykowany.
 - Wyroczni ani zapytania narzędzie nie zgaduje - to wiedza o celu, którą zdobywasz analizą.
 - Payloady dla niesprawdzonych na żywo silników potwierdzasz na celu pierwszymi dwoma testami.

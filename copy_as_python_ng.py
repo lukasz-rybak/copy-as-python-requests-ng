@@ -1,18 +1,20 @@
 # -*- coding: utf-8 -*-
 """
-Exploit generator - rozszerzenie Burpa (Jython 2.7).
+Copy As Python-Requests NG - rozszerzenie Burpa (Jython 2.7).
 
-Z jednego wyklikanego zadania robi GOTOWY szkielet exploita w Pythonie 3, dobrany do
-TYPU podatnosci. Zaznacz miejsce wstrzykniecia znakami \u00a7...\u00a7 (jak w Intruderze) albo
-myszka w edytorze zadania, potem prawy przycisk -> Extensions -> Generate exploit -> <typ>.
+Rozbudowane "Copy As Python-Requests" (BApp Silent Signal / PortSwigger). Robi to, co
+oryginal - przepisuje wyklikany request na kod requests w Pythonie 3 - i doklada do tego
+szkielet pod konkretny typ podatnosci: petle ekstrakcji, pomiar czasu, miejsce na payload.
 
-Rozszerzenie wpina w kod Twoj prawdziwy request: metode, sciezke, parametry, naglowki,
-ciasteczka i miejsce wstrzykniecia z wlasciwym kodowaniem (sciezka / query / formularz / JSON).
-Silnik ataku (wyrocznia, wyszukiwanie binarne, alfabet) jest juz napisany - Ty uzupelniasz
-tylko to, co zalezy od celu: zapytanie SQL, marker PRAWDY, liczbe kolumn itp.
-Miejsca do uzupelnienia sa oznaczone slowem ZMIEN.
+Samo NIE eksploatuje i nie skanuje. Oddaje gotowy szkielet; logike specyficzna dla celu
+(zapytanie, wyrocznia, kontekst wstrzykniecia) dopisujesz w liniach oznaczonych ZMIEN.
 
-Menu "Generate exploit" -> typ -> (dla SQLi) silnik bazy:
+Uzycie: zaznacz miejsce payloadu znakami \u00a7...\u00a7 (jak w Intruderze) albo myszka w edytorze,
+potem prawy przycisk -> Extensions -> Copy as Python (NG) -> <typ>. Rozszerzenie wpina Twoj
+prawdziwy request: metode, sciezke, parametry, naglowki, ciasteczka, a payload koduje zaleznie
+od miejsca (sciezka / query / formularz / JSON).
+
+Typy (dla SQLi/SSTI jeszcze silnik):
 
   blind SQLi boolean (response)   odpowiedz rozni sie dla PRAWDA/FALSZ
   blind SQLi boolean (state)      odpowiedz identyczna - czytasz STAN rekordu (np. konto aktywne/zablokowane)
@@ -20,11 +22,11 @@ Menu "Generate exploit" -> typ -> (dla SQLi) silnik bazy:
   error-based SQLi                wynik wyciekany w komunikacie bledu
   UNION SELECT                    wynik widoczny w odpowiedzi
   SSTI -> RCE                     zapis szablonu + wyzwalacz, silnik: thymeleaf/freemarker/velocity/jinja2/twig/erb/smarty
-  path traversal                  odczyt pliku (kilka wariantow obejscia) - niezalezny od silnika
+  path traversal / LFI            odczyt pliku, jeden payload z analizy filtra - niezalezny od silnika
 
 Silniki SQL: mysql, postgres, mssql, oracle, sqlite. Klocki (SUBSTRING/SUBSTR, ASCII/UNICODE,
-LENGTH/LEN, sleep, concat, error) dobierane automatycznie. PostgreSQL 10 i MySQL 5.7 sprawdzone
-na zywo; MSSQL i Oracle wg dokumentacji - potwierdz pierwszymi dwoma testami na celu.
+LENGTH/LEN, sleep, concat, error) dobierane automatycznie. PostgreSQL i MySQL sprawdzone
+na zywo; MSSQL/Oracle/SQLite wg dokumentacji - potwierdz pierwszymi dwoma testami na celu.
 
 Instalacja: Extensions -> Installed -> Add -> Python -> ten plik.
 Wymaga ustawionego Jythona (Settings -> Extensions -> Python environment).
@@ -1224,7 +1226,7 @@ try:
             self._refresh_engines()
 
         def getTabCaption(self):
-            return "Exploit generator"
+            return "Copy As Python-Requests NG"
 
         def getUiComponent(self):
             return self.panel
@@ -1261,7 +1263,7 @@ try:
         def registerExtenderCallbacks(self, callbacks):
             self.callbacks = callbacks
             self.helpers = callbacks.getHelpers()
-            callbacks.setExtensionName("Exploit generator")
+            callbacks.setExtensionName("Copy As Python-Requests NG")
             callbacks.registerContextMenuFactory(self)
             callbacks.addSuiteTab(GeneratorTab())
 
@@ -1269,7 +1271,7 @@ try:
             menu = ArrayList()
             if not invocation.getSelectedMessages():
                 return menu
-            root = JMenu("Generate exploit")
+            root = JMenu("Copy as Python (NG)")
             cats = {}
             for ti, (cat, label, _fn, engines) in enumerate(TYPES):
                 cats.setdefault(cat, JMenu(cat))
