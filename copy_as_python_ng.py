@@ -6,7 +6,7 @@ Rozbudowane "Copy As Python-Requests" (BApp Silent Signal / PortSwigger). Robi t
 oryginal - przepisuje wyklikany request na kod requests w Pythonie 3 - i doklada do tego
 szkielet pod konkretny typ podatnosci: petle ekstrakcji, pomiar czasu, miejsce na payload.
 
-Samo NIE eksploatuje i nie skanuje. Oddaje gotowy szkielet; logike specyficzna dla celu
+Samo NIE eksploituje i nie skanuje. Oddaje gotowy szkielet; logike specyficzna dla celu
 (zapytanie, wyrocznia, kontekst wstrzykniecia) dopisujesz w liniach oznaczonych ZMIEN.
 
 Uzycie: zaznacz miejsce payloadu znakami \u00a7...\u00a7 (jak w Intruderze) albo myszka w edytorze,

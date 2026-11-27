@@ -8,7 +8,7 @@ w Pythonie. Ta wersja robi to samo i dokłada:
 - oznaczony znakiem `§` **payload** jako parametr funkcji, kodowany zależnie od miejsca,
 - **szkielet pod typ podatności** (pętla ekstrakcji SQLi, pomiar czasu, miejsce na payload SSTI/LFI).
 
-Rozszerzenie **samo nie eksploatuje i nie skanuje**. Oddaje gotowy do uruchomienia szkielet
+Rozszerzenie **samo nie eksploituje i nie skanuje**. Oddaje gotowy do uruchomienia szkielet
 skryptu. Logikę specyficzną dla celu - zapytanie, wyrocznię, kontekst wstrzyknięcia - dopisujesz
 Ty, w jasno oznaczonych liniach `ZMIEN`. Nic o żadnej konkretnej aplikacji nie jest w kodzie.
 
@@ -156,7 +156,7 @@ Logikę ataku dopisujesz sam.
 
 ## Granice
 
-- Samo nie eksploatuje - oddaje szkielet, atak prowadzisz Ty.
+- Samo nie eksploituje - oddaje szkielet, atak prowadzisz Ty.
 - Generuje szkielet silnika tylko dla klas, które mają generator. Klasa bez generatora
   (np. egzotyczny NoSQL/LDAP) dostaje generyczny szkielet "wiele zadań", nie dedykowany.
 - Wyroczni ani zapytania narzędzie nie zgaduje - to wiedza o celu, którą zdobywasz analizą.
